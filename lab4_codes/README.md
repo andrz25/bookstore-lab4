@@ -2134,16 +2134,16 @@ The ConcurrentMaterialStore implementation demonstrates concurrency patterns, in
 // Builder pattern - create complex materials step by step
 EBookBuilder builder = new EBookBuilder();
 Material complexEBook = builder
-.setId("978-1122334455")
-.setTitle("Machine Learning")
-.setCreator("AI Expert")
-.setPrice(39.99)
-.setYear(2024)
-.setFileFormat("PDF")
-.setFileSize(2.5)
-.setDrmProtected(false)
-.setWordCount(500)
-.build();
+    .setId("978-1122334455")
+    .setTitle("Machine Learning")
+    .setCreator("AI Expert")
+    .setPrice(39.99)
+    .setYear(2024)
+    .setFileFormat("PDF")
+    .setFileSize(2.5)
+    .setDrmProtected(false)
+    .setWordCount(500)
+    .build();
 
 ## b. Chain of Responsibility
 - This pattern passes requests along a chain of handlers, where each handler decides whether to process the request or pass it to the next handler.
@@ -2169,10 +2169,10 @@ System.out.println("Large discount: " + manager.processRequest(largeDiscount));
 - Ex.
 // Create individual materials
 Material book1 = new PrintedBook("978-1234567890", "Java Programming", "Author", 49.99, 2023, 400,"Publisher",, true);
- Material book2 = new EBook("978-0987654321", "Python Basics", "Author",  29.99, 2022, "PDF" , 1.5, false, 300);
+Material book2 = new EBook("978-0987654321", "Python Basics", "Author",  29.99, 2022, "PDF" , 1.5, false, 300);
 
-8 // Create a bundle (composite)
-9 MaterialBundle programmingBundle = new MaterialBundle("Programming Bundle", “Learn Programming”);
+// Create a bundle (composite)
+MaterialBundle programmingBundle = new MaterialBundle("Programming Bundle", “Learn Programming”);
 
 programmingBundle.addComponent(book1);
 programmingBundle.addComponent(book2);
