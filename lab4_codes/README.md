@@ -2105,3 +2105,373 @@ cd src
 ```
 
 **Happy Coding!**
+
+
+
+
+
+
+
+## Core System Analysis
+1. How many concrete classes extend the abstract Material class? Identify each one and explain their specific purposes.
+
+## a.
+There are 5 concrete classes that all extend the abstract Material class. Each of these classes extend the Material class to create different variations of types of reading materials you can find. AudioBook extends Material to create a model for an AudioBook object that has features like narrator(voice narrator), language(narration language, duration(length in minutes), and more features exclusive to what audio books have. EBook extends Material to create a model for an EBook object that has features wordCount, fileFormat, quality(media quality), etc. Some of these features are specific to only EBooks. Magazine is another class that extends the Material class and unlike the two previous to this there is no online media for it. It has features like publisher, issueNumber, category, etc. Features like category, which is the magazine category/genre, wouldn’t be necessary for other models. Similar to magazine PrintedBook is another non media class that extends Material. It has features like the publisher, pages(number of pages), and hardcover(if it's a hardcover or not). These features may not apply to other objects that extend Material class which is why they are only declared inside the extended concrete classes. VideoMaterial is the last concrete class that extends Material class and it has features like rating, director, cast, etc. A VideoMaterial differs from the rest as it is an actual video with graphics and many people who worked on it, because of this there are many features it has. All of these concrete classes extend the Material class but when compared to each other, they have very different implementations of what it took from the Material class. 
+
+## b.
+MaterialDecorator is another class that extends Material, but it is an abstract class not a  concrete one.
+
+2. What design patterns are demonstrated in the ConcurrentMaterialStore implementation? Explain how thread safety is achieved.
+
+## a.
+The ConcurrentMaterialStore implementation demonstrates concurrency patterns, in specific read-write locks. The ConcurrentHashMap is used for thread-safe storage with minimal locking overhead. It makes sure basic operations are safe even without any external locking. It still uses locks for consistency, but ConcurrentHashMap provides a thread-safe foundation for the storage. ReentractReadWriteLock is the main thing in this implementation that provides a read lock and a write lock. This allows multiple threads to hold the read lock simultaneously, meaning that multiple threads can read the inventory at the same time. In contrast when the write lock is held by a thread all other threads are blocked preventing other threads from modifying the data, preventing any corruption. The try-finally statement makes it so the lock is released for both read and write locks.
+
+3. List all the design patterns implemented in the system and their purposes. Provide specific examples from the codebase.
+
+## a. Builder Pattern
+- This pattern constructs complex objects step by step.
+- Ex.
+// Builder pattern - create complex materials step by step
+EBookBuilder builder = new EBookBuilder();
+Material complexEBook = builder
+.setId("978-1122334455")
+.setTitle("Machine Learning")
+.setCreator("AI Expert")
+.setPrice(39.99)
+.setYear(2024)
+.setFileFormat("PDF")
+.setFileSize(2.5)
+.setDrmProtected(false)
+.setWordCount(500)
+.build();
+
+## b. Chain of Responsibility
+- This pattern passes requests along a chain of handlers, where each handler decides whether to process the request or pass it to the next handler.
+- Ex.
+//Handlers
+DiscountHandler manager = new ManagerHandler(100.0); 
+DiscountHandler director = new DirectorHandler(500.0); 
+DiscountHandler vp = new VPHandler(1000.0); 
+// Set up the chain
+manager.setNextHandler(director);
+director.setNextHandler(vp);
+// Create discount requests
+DiscountRequest smallDiscount = new DiscountRequest(50.0, "Student discount", "Customer");
+DiscountRequest mediumDiscount = new DiscountRequest(300.0, “Bulk purchase”, “Business”);
+DiscountRequest largeDiscount = new DiscountRequest(800.0, “VIP customer, “Premiun”);
+// Process requests through the chain
+System.out.println("Small discount: " + manager.processRequest(smallDiscount));
+System.out.println("Medium discount: " + manager.processRequest(mediumDiscount));
+System.out.println("Large discount: " + manager.processRequest(largeDiscount));
+
+## c. Composite Pattern
+- Allows individuals objects and compositions to be treated uniformly. In the lab this means creating bundles of materials that can contain other bundles.
+- Ex.
+// Create individual materials
+Material book1 = new PrintedBook("978-1234567890", "Java Programming", "Author", 49.99, 2023, 400,"Publisher",, true);
+ Material book2 = new EBook("978-0987654321", "Python Basics", "Author",  29.99, 2022, "PDF" , 1.5, false, 300);
+
+8 // Create a bundle (composite)
+9 MaterialBundle programmingBundle = new MaterialBundle("Programming Bundle", “Learn Programming”);
+
+programmingBundle.addComponent(book1);
+programmingBundle.addComponent(book2);
+
+// Create another bundle
+MaterialBundle advancedBundle = new MaterialBundle("Advanced Bundle", "Advanced Topics");
+advancedBundle.addComponent(programmingBundle); // Bundle containing another bundle!
+advancedBundle.addComponent(new AudioBook("978-1122334455", “Machine Learning”, Expert”, 39.99, 2024, 8.5, “MP3”, “Marrator”))
+
+// Calculate total price (recursive calculation)
+double totalPrice = advancedBundle.getPrice();
+System.out.println("Advanced Bundle Total: $" + totalPrice);
+// List all materials in the bundle (recursive traversal)
+List<Material> allMaterials = advancedBundle.getAllMaterials();
+allMaterials.forEach(material -> System.out.println("- " + material.getTitle()));
+
+## d. Decorator Pattern
+- This pattern allows you to add functionality to objects dynamically without altering their structure.
+- Ex.
+Material book = new PrintedBook("978-1234567890", "Design Patterns", "Gang of Four", 49.99, 2023, 395, "Addison-Wesley", true);
+// Add gift wrapping (decorator)
+Material giftWrapped = new GiftWrappingDecorator(book, "Happy Birthday!");
+// Add expedited delivery (another decorator)
+Material expedited = new ExpeditedDeliveryDecorator(giftWrapped, "Overnight");
+
+## e. Factory Pattern
+- This pattern provides an interface for creating objects without specifying their exact class.
+- Ex.
+MaterialFactory factory = new AdvancedMaterialFactory();
+Material book = factory.createMaterial("PrintedBook", "978-1234567890", "Java Programming”, “Author”, 49.99, 2023);
+Material ebook = factory.createMaterial("EBook", "978-0987654321", "Python Basics", “Author”, 29.99, 2022);
+
+## f. Iterator Pattern
+- This pattern provides a way to access elements of a collection sequentially without exposing its underlying representation.
+- Ex.
+// Create different iterators
+MaterialIterator typeIterator = new MaterialTypeIterator(store, "EBook");
+// Iterate by type
+System.out.println("EBooks:");
+while (typeIterator.hasNext()) {
+Material material = typeIterator.next();
+System.out.println("- " + material.getTitle());
+}
+
+## g. Observer Pattern
+- This pattern enables loose coupling between components by allowing objects to notify multiple observers about state change.
+- Ex.
+// Create event publisher
+MaterialEventPublisher publisher = new MaterialEventPublisher();
+// Create observers
+InventoryObserver inventoryObserver = new InventoryObserver();
+// Subscribe observers to events
+publisher.subscribe(inventoryObserver);
+// Create material store with event publishing
+MaterialStore store = new ModernConcurrentMaterialStore();
+store.setEventPublisher(publisher);
+// Add materials (this will trigger events)
+Material book = new PrintedBook("978-1234567890", "Java Programming", "Author", 49.99, 2023, 400, "Publisher", true);
+store.addMaterial(book);
+
+## h. Visitor Pattern
+- This pattern allows you to add new operations to existing classes without modifying them. It's like having specialists who can perform different tasks on material. In the lab the visitor class creates a way to calculate the cost of all book objects.
+- Ex.
+// Create visitors
+MaterialVisitor shippingCalculator = new ShippingCostCalculator();
+MaterialVisitor discountCalculator = new DiscountCalculator();
+MaterialVisitor taxCalculator = new TaxCalculator();
+// Apply visitors to materials
+double bookShipping = book.accept(shippingCalculator);
+double ebookShipping = ebook.accept(shippingCalculator);
+double audiobookShipping = audiobook.accept(shippingCalculator);
+System.out.println("Shipping costs:");
+System.out.println("Book: $" + bookShipping);
+System.out.println("EBook: $" + ebookShipping);
+System.out.println("Audiobook: $" + audiobookShipping);
+// Calculate discounts
+double bookDiscount = book.accept(discountCalculator);
+double ebookDiscount = ebook.accept(discountCalculator);
+
+4. Identify three examples of thread-safe programming in the concurrent implementation and explain the synchronization mechanisms used.
+
+## a. Add/Remove Operations
+For the add and remove material operations a writeLock is used. It guarantees that only one thread can execute a modification operation at a time. It prevents cases where two threads might try to update the map concurrently.
+
+## b. Read Operations
+In operations where methods only read data without any modifications to the original code a readLock is used. The readLock makes it so multiple threads can hold the read lock simultaneously allowing many read operations to proceed concurrently and preventing any writing threads from altering the data while a read is in progress.
+
+## c. Thread-safe data storage
+ConcurrentHashMap is used to provide a builtin thread safety for basic single key operations like get. This allows it so operations on individual keys within the map are optimized and non-blocking. 
+
+5. What is the time complexity of prefix search using the MaterialTrie? How does this compare to alternative approaches?
+
+The time complexity of prefix search using the MaterialTrie is O(m) where in the worst case m is the length of the prefix.. In comparison to alternative approaches like linear search which takes O(n*m) time which is a lot longer or HashMap which while only taking O(1) is not suitable for prefix search as it requires the full title, MaterialTrie provides the best time complexity for prefix search as it is bound to the length of the user’s input.
+
+6. How does hexagonal architecture separate domain logic from infrastructure? Provide specific examples of ports and adapters.
+
+The Bookstore system cleanly separates business logic from infrastructure through a layered architecture with clear separation of concerns. Model layer handles core entities and business logic, API layer has the public interfaces and contracts, service layer handles business logic orchestration, repository layer handles data persistence abstraction, implementation layer handles concrete implementations and design pattern implementation handles various GoF patterns. The Domain layer has the abstract Material class and its concrete implementations. The Port layer defines contracts through interfaces like MaterialStore. The Adapter layer provides concrete implementations including ConcurrentMaterialStore for thread-safe operations and various design patterns. The core business logic defines the contracts(ports) it needs, and the external infrastructure implements those contracts.
+
+7. Explain how the Observer pattern enables domain event broadcasting. Show how events flow through the system.
+
+The observer pattern implements event driven architecture for loose-coupling, where different parts of the system can “subscribe” to events and get notified when something happens. There is one Publisher that notifies all subscribed objects automatically when its state is changed or an event occurs. There are two events: MaterialAddedEvent which is when materials are added and PriceChangedEvent which happens when prices change. There are also observers that track specific changes in state. MaterialEventPublisher is the centralized event publishing service that manages what subscribers get which notifications.
+
+8. What are the benefits of using the Chain of Responsibility pattern for discount approvals? How does it handle different approval levels?
+
+The Chain of Responsibility allows it so if there are multiple layers of discount approvals, as in if there are specific conditions where an amount will be approved for a discount, you can put it through a chain, so if you need further approval for a discount the chain moves on to the next level. This means that there are multiple handlers and each handler will decide whether to process the discount or move it onto the next handler. 
+
+9. How do the Factory and Builder patterns work together in the MaterialDirector? What are the benefits of this combination?
+
+MaterialDirector is a class that orchestrates the building process. It’s similar to a construction manager who coordinates different builders to create complex objects ensuring the right sequence. The builder pattern is responsible for the process of creating the complex object while the factory pattern is responsible for methods in the MaterialDirector that produce specific products based on a common interface. These two patterns work together to manage complex object creation. The builder pattern handles how an object is constructed while the factory pattern handles what is constructed. The benefit of this combination is that together they construct complex objects ensuring that they are fully constructed and valid before being returned.
+
+10. Explain the Composite pattern implementation for material bundles. How does it enable recursive composition?
+
+The composite pattern allows us to create bundles of materials that can contain other bundles. This pattern allows us to treat individual material and material bundles uniformly under a common interface. There are three main components that allow us to implement this pattern for material bundles. The MaterialComponent is an interface that defines a common contract for every item in the structure. MaterialLeaf represents individual materials in the composite structure like a single book at the end of a tree that can’t contain any more items. MaterialBundle is a container object that holds multiple materials/bundles. This enables recursive composition as each MaterialBundle is a MaterialComponent meaning you can one inside the other. A MaterialBundle can contain another MaterialBundle or a MaterialLeaf. The recursive composition happens when the bundle is called with a method it iterates through the bundle getting the value of the object as an example. When it gets to another bundle the process resets and does the same thing for the objects inside the other material bundle ensuring all the items are iterated through.
+
+## Spring Framework Integration Analysis:
+11. What is the purpose of the @SpringBootApplication annotation in BookstoreApplication.java? How does it enable auto-configuration?
+- Enables auto-configuration and component scanning
+
+Is the primary configuration and bootstrapping annotation for a Spring Boot application. It simplifies setup by combining three commonly used Spring annotations into one. It enables auto-configuration by using the component to drive SpringBoot's “convention over configuration” approach. It works by inspecting the classpath and existing objects to automatically configure the application.
+
+12. Explain the role of the @RestController annotation in MaterialController.java. What HTTP methods does it handle?
+- Create CRUD endpoints and help simplify the creation of REST endpoints. 
+
+It creates a class as a Spring web controller that’s specialized for building RESTful APIs. It combines Controller and ResponseBody to designate the class as a component responsible for handling REST API requests. It eliminates the need to view technologies and instructs String to use an appropriate message converter to format the method’s return object into the HTTP response body. The HTTP methods it handles are the CRUD methods.
+
+13. How does Spring’s dependency injection work in this application? Identify where @Autowired or constructor injection is used.
+The Spring’s dependency injection works by having the Spring IoC container manage the creation and wiring of objects. Overall it inverts the control of object creation, instead of having the MaterialController instantiating its MaterialStore dependency, the Spring container manages both and automatically provides the dependency at runtime.
+
+In the MaterialControllerTest autowired is used to inject the MockMvc object and the ObjectMapper. The MockMvc object is used for integration tests on Spring MVC controllers without starting a full HTTP server. THe ObjectMapper is used to convert Java objects into JSON strings and vice-versa.
+
+14. What is the difference between @PathVariable and @RequestParam annotations? Provide examples from the controller code.
+The difference is where they extract data from an HTTP request URL. @PathVariable is used to extract a value directly from the URI path itself and is used to identify a specific resource. @RequestParm is used to extract values from the query string and is typically used for filtering, pagination, or optional parameters. 
+
+- An example of PathVariable is retrieving a material by its ID:
+   @GetMapping("/{id}")
+    public ResponseEntity<Material> getMaterialById(@PathVariable("id") String id) {
+- An example of RequestParam is retrieving material by its type 
+   @GetMapping("/type/{type}")
+    public ResponseEntity<List<Material>> getMaterialsByType(@PathVariable("type") MaterialType type) {
+
+
+## Deliverable: UML Generation and Analysis 
+
+3. Identify all aggregation, composition, and dependency relationships in the design patterns
+
+## Composition (filled diamond): 
+- AuditLogObserver–AuditLogEntry;
+- BookstoreArrayList–Book; BundleService–MaterialBundle; CacheEntry–Material;
+- CachedSearchService–MaterialRepository/MaterialTrie/SearchResultCache;
+- ConcurrentMaterialStore–Material;
+- DiscountApprovalService–DiscountHandler/DiscountRequest;
+- DiscountRequest–Material;
+- EBook/EBookBuilder/AudioBook/VideoMaterial–MediaQuality (and VideoMaterial–VideoType);
+- MaterialBundle/MaterialBundleBuilder–MaterialComponent;
+- MaterialController–MaterialStore; MaterialDecorator–Material;
+- MaterialDirector–EBookBuilder/MaterialBundleBuilder;
+- MaterialEventPublisher–MaterialObserver; MaterialLeaf–Material;
+- MaterialService–MaterialRepository;
+- MaterialStoreImpl/ModernConcurrentMaterialStore–Material; MaterialTrie–TrieNode;
+- MaterialTypeIterator/PriceRangeIterator/PriceSortedIterator/TrieNode/MaterialsWrapper–Material; ModernSearchCache/SearchResultCache–CacheEntry;
+- Material/PriceChangedEvent/MaterialAddedEvent–MaterialType/Material;
+- VideoMaterial–VideoType. Aggregation (shared, open/odot diamond):
+- AnalyticsObserver–AnalyticsData; DiscountApprovalService–ApprovalStats;
+- AuditLogObserver–AuditLogStats;
+- ModernMaterialStore–BatchOperationResult/ModernInventoryStats;
+- Builder–SearchCriteria; Modern/SearchResultCache–CacheStats;
+- MaterialService–InvalidMaterialException/MaterialNotFoundException;
+- MaterialStore–InventoryStats; Material–MaterialType; Media–MediaQuality;
+- Magazine–PublicationFrequency; ModernMaterialStore–SearchCriteria;
+- MaterialTrie–TrieNode; VideoMaterial–VideoType. Dependencies (dashed «create» etc): All factory/builder/service creation edges including AdvancedMaterialFactory, MaterialFactory, EBookBuilder, MaterialBundleBuilder, MaterialDirector, DiscountApprovalService (chain handlers & requests), MaterialEnhancementService (decorators), MaterialEventPublisher (events), MaterialIteratorFactory (iterators), Json/ModernJsonMaterialRepository (wrappers/exceptions), SearchResultCache/ModernSearchCache (entries/stats), CachedSearchService (trie/cache), Concurrent/ModernConcurrentMaterialStore & MaterialStoreImpl (InventoryStats), plus BookArrayUtils, BookstoreApplication, PolymorphismDemo creating domain materials.
+
+4. Explain how the Observer pattern creates loose coupling between components
+
+The Observer pattern creates loose coupling between components by establishing weakly associated relationships where components interact through interfaces rather than concrete implementations. In the bookstore system, the MaterialEventPublisher acts as the subject that doesn't need to know the specific types of observers it notifies, it only knows that it should implement the MaterialObserver interface. This means you can add, remove, or modify observers without changing anything else. For example, when a book's price changes, the publisher broadcasts a PriceChangedEvent to all registered observers, but each handles it independently: the AnalyticsObserver tracks price change statistics, the AuditLogObserver records the event for compliance purposes, and the InventoryObserver updates inventory valuations. None of these observers know about each other's existence or internal logic, and the publisher doesn't need to understand how they process events.
+
+5. Show the Chain of Responsibility pattern structure for discount approvals
+
+When a customer requests a discount, the system first presents it to the ManagerHandler, which can approve discounts up to 15%. If the discount exceeds this limit, the manager passes the request to the Director Handler, who handles discounts up to 25%. For even larger discounts, the director passes the request to the VPHandler who can approve discounts up to 40% and serves as the non-negotiable limiter.  For example, a 20% discount request would be automatically rejected by the manager but approved by the director without any manual intervention or the client needing to know which specific authority level should handle the request.
+
+Client (DiscountApprovalService) -> DiscountHandler (Abstract) -> Concrete Handlers: ManagerHandler -> DirectorHandler ->VPHandler
+
+6. Document the Composite pattern hierarchy for material bundles
+
+The Composite pattern establishes a hierarchical structure for material bundles that enables uniform treatment of individual items and complex collections through a common MaterialComponent interface. This design creates a tree-like organization where MaterialLeaf objects represent individual materials like books or ebooks as the end nodes, while MaterialBundle composites act as containers that can hold both individual materials and other bundles, allowing for nested collections. The pattern utilizes recursive operations to do/help with the called-upon task. When a client calls getPrice() on a bundle, it automatically calculates the sum of all contained components, whether they're single items or entire sub-bundles, and applies bundle-level discounts to the total. Similarly, getItemCount() recursively traverses the whole tree structure to provide accurate totals regardless of how deeply nested the composition becomes. This architecture enables creating sophisticated product offerings like a "Computer Science Degree Pack" that might contain a "Programming Fundamentals" sub-bundle, individual video courses, and ebook collections, all while allowing clients to interact with this complex structure as if it were a single entity through the consistent interface.
+
+MaterialComponent (Interface)
+- MaterialLeaf (Leaf) - Individual materials
+- MaterialBundle (Composite) - Collections of materials
+
+7. Illustrate how Decorator pattern chains can be applied to materials
+
+The Decorator pattern enables dynamic addition of features to materials through a flexible chaining mechanism where decorators wrap existing materials and can themselves be wrapped by other decorators, creating a layered enhancement structure. A base material like a PrintedBook starts at the core, and decorators wrap around it in a customizable sequence. For example, adding digital annotations for study features, then expedited delivery for faster shipping, and finally gift wrapping for presentation, with each layer contributing its specific cost and functionality. This chaining mechanism allows customers to build customized packages by stacking decorators while maintaining a consistent interface, where price calculations automatically flow through the entire chain and display information accumulates all enhancement details. The pattern's power lies in its ability to combine features dynamically at runtime without creating rigid class hierarchies, enabling customizations where each decorator transparently adds its functionality while delegating core operations to the wrapped material beneath it.
+
+
+## Reflection Questions
+
+1. Architectural Evolution: How does Lab 3’s hexagonal architecture improve upon Lab 2’s design? What problems does it solve that weren’t present in the simpler system? How does the separation of ports and adapters enhance testability and maintainability?
+
+Through this lab, we understand that the Hexagonal Architecture is a design pattern that helps separate core business logic from external concerns. The ports are interfaces that help define what the system can do, and the adaptors are the implementations that help connect to the external systems. Essentially, they help connect to the different ports/interfaces inside the system. In lab 3, the hexagonal architecture has many benefits, which include improvements in testability, flexibility, separating concerns, and dependency inversion.
+
+Since using the hexagonal architecture increases the complexity of our code, we were able to improve the testability and maintainability of our code. The separation of ports and adapters enhance testability and maintainability since it helps separate our program into different sections based strictly on the functionality. By separating our code into sections, we can create test cases solely based on the one purpose the specific section of code focuses on. At the same time, it helps with maintainability since the code was created into different sections, making it easier to read the code. 
+
+2. Concurrency Challenges: What are the main challenges when making a system thread-safe? How do you balance performance with correctness? Explain the trade-offs between different synchronization mechanisms (ReentrantReadWriteLock vs. ConcurrentHashMap vs. synchronized blocks).
+
+When creating a thread-safe system, the main challenges would be how to create one since it involves different threads. One example would be the race conditions, where data can become corrupted if multiple threads work or edit one block at the same time. We would then have to deal with the different locks, and how they function within the system, an example being the MaterialStore. In terms of balancing performance with correctness, we should strive to create a correct program, and then focus on improving the performance afterwards. Both concepts work hand in hand to create an efficient and well written program.
+
+The ReentrantReadWriteLock would be good to use for read-heavy workloads, but it is more complex to work with compared to synchronized blocks. With synchronised blocks, it only requires the keyword synchronize and would be useful for small code blocks. It may be slower when using it compared to other synchronisation mechanisms. For the concurrentHashMap, it’s good in terms that there is no manual locking needed, but it is less flexible compared to the other ones.
+
+
+3. Pattern Selection: Which design patterns from this lab would you choose for a real-world e-commerce system? Justify your choices with specific use cases. How would you adapt these patterns for a microservices architecture?
+
+- Hexagonal architecture, in microservices, expose ports via HTTP, adapters per service (Catalog, Orders, Pricing), and enforce contracts with consumer tests.
+- Observer for inventory/price/audit/analytics
+- Decorator/Composite for cart/pricing/bundles
+
+4. Performance vs. Complexity: When would you choose a simple ArrayList over a more complex Trie for search operations? What factors influence this decision? How do you measure and validate performance improvements?
+
+For search operations, we can choose an arrayList if we’re trying to go through a smaller set of data and a complex Trie if it’s large sets of data. In addition, if we only have limited memory, we can use an arrayList, since it requires less memory usage than a complex trie. Overall, arrayLists are better for simple searches, while complex trie would be good if we’re just trying to find items based on a prefix. In terms of implementation, an arrayList would be simpler to implement, compared to a complex Trie. In terms of measuring and validating performance improvements, we should constantly track our testing and runtimes so we can compare these results with future code implementations. For example, we can test how fast a search is done based on the different data structures we decided to use.
+
+5. Quality Assurance: How do mutation testing and static analysis complement traditional unit testing? What additional confidence do they provide? Explain the difference between code coverage and mutation score, and why both metrics are important.
+
+Mutation testing helps us verify that our test cases actually catch bugs within our code by introducing artificial mutations. When discussing artificial mutations, we essentially make small changes to our current test cases to ensure it properly functions as a test case. An example of this would be changing a boolean condition from < to <=, which would then help us ensure we catch these types of errors. Static analysis helps us catch potential bugs, and code smells or issues that could lead to larger issues in the future before our runtime. Both mutation testing and static analysis helps ensure that our code is properly formatted, and it performs properly.
+
+In terms of code coverage, it only measures the execution, or how many lines of code we were able to properly run. Even if we get a code coverage of 100, it doesn’t mean that our code is well constructed, or that the test cases fully cover all necessities. The difference between the two would be that the mutation score allows us to check if the test cases are good enough, ensuring we can properly catch bugs in the code and the other lets us know our code can actually run. Both are important since one allows us to know how much code can properly run, and the other lets us know if our test cases are useful in testing our code.
+
+6. Scalability Considerations: How would you modify this system to handle 1 million materials instead of 10,000? Which components would need the most attention? How would you implement horizontal scaling for the search and caching components?
+
+- Move persistence to a database with proper indexes
+- For horizontal scalability, we could replace the MaterialTrie with sharded OpenSearch
+- Horizontal Cache: Redis cluster with consistent hashing
+
+7. Error Handling: How do the different patterns (Observer, Chain of Responsibility) handle error conditions? What are the trade-offs between fail-fast and fail-safe error handling strategies?
+
+The Observer pattern handles error conditions by letting all observers know of the error, but they each deal with it by themselves. If one observer were to fail, the rest will continue to function normally but will know which observer has failed. In the Chain of Responsibility, it passes the errors to its handlers until one of them fixes the error. If no handler solves it, the error could go unsolved.
+
+Fail-fast is where an error is stopped immediately, which is useful when we debug since we can see the issue right away instead of after the program crashes. For fail-safe, the program will continue running even if an error occurs within the system. It hinders debugging since it may be more difficult to identify the errors within the program. Overall, fail-fast is much more efficient in terms of debugging but it can cause our program to crash constantly if there are many errors within the system. The fail-safe strategy is useful in terms of just running the program, since it will ignore the error and continue executing the program.
+
+8. Testing Strategy: How does property-based testing differ from traditional unit testing? When is each approach most valuable? How do you design effective property-based tests for complex business logic?
+
+Property based testing is where we create test cases based on a general idea or standards based on how our function works. The test cases are usually based on random inputs based on the set of general rules we’ve set based on how the function should work. Traditional unit testing is where test cases are created based on inputs and the outputs we expect for them. These are useful if we’re testing if our program has a specific type of error or issue.
+
+We could use property based testing if we want to test for unique cases or edge cases, and traditional unit testing can be used for the overall testing of our program. If there are given input and output values, traditional unit testing would be the option to go for, since property based testing is more focused on additional or complex code.
+
+Effective property-based tests for complex business logic can be created if we can understand what the general idea or rules or test cases should follow. These test cases should be edge case focused, meaning they focus on situations that could potentially occur and cause an error in our program. In addition, it should work alongside our traditional unit testing to further ensure our program is effectively written.
+
+9. Code Maintainability: Which aspects of this lab’s implementation make the code easier to maintain and extend? What could be improved? How do design patterns contribute to maintainability, and what are their potential drawbacks?
+
+- Aspects that make code easier to maintain and extend:
+    - Interfaces enable substitution (MaterialRepository, MaterialVisitor, MaterialObserver)
+    - Package separation
+- Improvements
+    - Change ripple in Visitor (every new element requires and update)
+    - Add contract tests for ports
+
+10. Professional Practice: How do the quality gates and benchmarking practices in this lab reflect real-world software development? What would you add or change? How do you balance development velocity with code quality?
+
+- Mirrors performance testing that are present in a professional software company
+- Prevents bad code from reaching higher-cost environment such as production where errors and bugs could cause devastating outcomes
+- Code review, could be done to ensure that the code is correct from a new perspective
+- In order to balance development velocity with code quality, automating tests except approval of code
+
+11. Pattern Integration: How do the design patterns in this lab complement each other? What challenges arise when integrating multiple patterns, and how does the hexagonal architecture help manage this complexity? Provide specific examples from the implementation.
+
+- Patterns used in this lab complement each other in many ways for example:
+- Factory create Materials and decorator (GiftWrapping/ExpeditedDelivery) augments them.
+- Composite (MaterialBundle/MaterialLeaf) bundles items while Builder constructs complex bundles
+- The challenges that arise are the overlapping responsibilities, testing complexity, change ripple amongst visitors and chains, etc..
+- Hexagonal architecture hides patterns behind ports and adaptors implements I/O concerns. (adapter) → MaterialService (core) uses MaterialFactory to create item, wraps with GiftWrappingDecorator, aggregates via MaterialBundle, computes ShippingCostCalculator, persists via MaterialRepository port (JsonMaterialRepository adapter), publishes MaterialAddedEvent to AuditLog/Inventory observers, applies discount via DiscountApprovalService chain, exposes queries via iterators and CachedSearchService adapter
+
+Factory + Builder + Composite: The MaterialDirector orchestrates the creation of complex MaterialBundle objects using both Factory and Builder patterns, which then implement the Composite pattern for hierarchical material management.
+Observer + Chain of Responsibility: When discount requests are processed through the Chain of Responsibility, approval/rejection events are automatically broadcast to Observer components for logging, analytics, and audit trails.
+Decorator + Composite: Individual materials can be decorated with features (gift wrapping, expedited delivery) and then bundled together using the Composite pattern, with decorators applied at both individual and bundle levels.
+Iterator + Composite: Custom iterators traverse Composite bundles, filtering by type, price range, or other criteria, demonstrating how behavioral patterns enhance structural patterns.
+Hexagonal Architecture + All Patterns: The hexagonal architecture provides the foundation that allows all other patterns to work together cleanly, with domain logic separated from infrastructure concerns.
+
+12. Data Structure Choices: Why was a Trie chosen for prefix search over other data structures? What are the memory vs. time complexity trade-offs? How would you optimize the Trie implementation for a production system?
+
+A trie was chosen for prefix search over other data structures since it allows easier search of items. It allows us to do fast prefix-based searching, and is good for autocomplete functionality and looking for materials by partial sections of a title or name. If we have a large number of items we need to go through, implementing a Trie allows us to go through it much easier than data structures like arrayLists.
+
+Compared to other data structures, it requires more memory since implementing this data structure requires multiple different nodes. The time complexity is based on the length of the prefix, leading it to a time complexity of O(n), where n is the length of the prefix. It’s a fast data structure, but it does require more memory than usual.
+
+To optimize a Trie implementation for a production system, we can use an LRU cache since it prevents repetitive computations in our program. We could also implement lazy deletion, meaning we can remove nodes once our program doesn’t need it anymore.
+
+13. Caching Strategy: Explain the LRU cache implementation and its benefits. How would you handle cache invalidation in a distributed system? What are the trade-offs between different cache eviction policies?
+
+LRU stands for least recently used, and it removes the least recently used items when the cache is full. Instead, it keeps the frequently accessed data into the memory, allowing us to do the same action again without further computation. Essentially speaking, if we already did a search for the word “bye”, the system would remember it and would automatically do it again without having to do the search again. By doing this, it helps save time and it avoids repetitive computation within the program.
+
+We can handle cache invalidation in a distributed system by doing an event based invalidation. An event based invalidation is where the system will notify all caches inside the system about changes that have been made to the code. After receiving the notification, caches will update and change accordingly.
+
+For the LRU cache eviction policy, it is very useful if we need to remove something that is not commonly used, which then helps us free up space in the system. In return, it could remove information that is important to the system, since it’s only based on how often we use it. Another eviction policy would be LFU, which stands for least frequently used. This policy removes stuff that is used the least often, but in return it is much slower compared to LRU.
+
+14. Event-Driven Architecture: How does the Observer pattern enable event-driven architec- ture? What are the benefits and challenges of loose coupling through events? How would you implement event sourcing with this architecture? (NOT DONE)
+
+The Observer pattern enables event-driven architecture since it sends notifications to other observers, which they then react accordingly. The event driven architecture is basically where parts of the system react to events, which is basically what the Observer pattern is doing. This is basically how the different parts of the system interact and communicate with each other.
+
+The benefits of loose coupling through events would be that it is a flexible system, since we can continuously add more actions and services to an event. Doing so would not affect the original code, therefore we don’t need to worry about corrupted code. In terms of challenges, it may be harder to debug, since we have to figure out which parts are having issues.
+
+We can implement event sourcing with this architecture by putting all the information and data into a database. By doing this, it allows us to understand all the events that have occurred in our system. If issues were to occur, we can always use this database to get back where we need to be.
+
+15. Builder Pattern Complexity: The MaterialDirector demonstrates complex object construction. When is the Builder pattern worth the additional complexity? How do you balance flexibility with simplicity in object creation? 
+- Use builder when there are lots of optional parameters, step construction,immutable products, etc.
+- Keep small static factories for the 80% path and expose Builder only for advanced cases; offer preset methods/director
